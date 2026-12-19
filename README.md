@@ -1,5 +1,12 @@
 # Spicetify Android patches
 
+> [!NOTE]
+> This fork of [spicetify/morphe-patches](https://github.com/spicetify/morphe-patches)
+> adds one extension, **LIVEWIRE**, for a private concert log and CD library.
+> It puts **Album in LIVEWIRE** in a song's **...** menu and **Band in LIVEWIRE**
+> in an artist's, and needs a LIVEWIRE key in Spicetify settings. Everything
+> else is upstream's. Use **Sync fork** on GitHub to take upstream's changes.
+
 Spotify Android customizations for use with [Morphe](https://morphe.software/).
 This repository publishes patch source and bundles, not Spotify APKs.
 
