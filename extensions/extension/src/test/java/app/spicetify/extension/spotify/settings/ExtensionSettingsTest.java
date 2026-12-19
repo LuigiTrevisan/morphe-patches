@@ -131,7 +131,7 @@ public class ExtensionSettingsTest {
             View screen = marketplace.getWindow().getDecorView();
             assertEquals("Search extensions", first(screen, EditText.class).getHint().toString());
             ListView list = first(screen, ListView.class);
-            View trash = list.getAdapter().getView(1, null, list); // after Play a random song, which only Android has
+            View trash = list.getAdapter().getView(2, null, list); // after Play a random song and LIVEWIRE, which only Android has
             assertTrue(visibleTexts(trash).contains("Throw songs and artists in the trash from their menus, and Spotify skips them."));
             Switch toggle = first(trash, Switch.class);
             assertTrue(toggle.isEnabled());
@@ -270,7 +270,7 @@ public class ExtensionSettingsTest {
             assertTrue(first(random, Switch.class).isEnabled());
             random.performClick();
             assertTrue(Extensions.isOn(context, Extensions.RANDOM_SONG));
-            assertTrue("GitHub's extensions follow", visibleTexts(list.getAdapter().getView(1, null, list)).contains("Trash Bin"));
+            assertTrue("GitHub's extensions follow", visibleTexts(list.getAdapter().getView(2, null, list)).contains("Trash Bin"));
         }
     }
 
@@ -282,7 +282,7 @@ public class ExtensionSettingsTest {
             row(decor(), "Spicetify Marketplace").performClick();
             idle();
             ListView list = first(decor(), ListView.class);
-            assertEquals(1, list.getAdapter().getCount());
+            assertEquals(2, list.getAdapter().getCount());
             assertTrue(visibleTexts(list.getAdapter().getView(0, null, list)).contains("Play a random song"));
         }
     }
@@ -320,14 +320,14 @@ public class ExtensionSettingsTest {
             row(decor(), "Spicetify Marketplace").performClick();
             idle();
             ListView list = first(decor(), ListView.class);
-            View shuffle = list.getAdapter().getView(1, null, list); // after Play a random song, which only Android has
+            View shuffle = list.getAdapter().getView(2, null, list); // after Play a random song and LIVEWIRE, which only Android has
             assertEquals(Arrays.asList("Shuffle+", Extensions.description(Extensions.SHUFFLE_PLUS)),
                     visibleTexts(shuffle).subList(0, 2));
             assertTrue(first(shuffle, Switch.class).isEnabled());
             shuffle.performClick();
             assertTrue(Extensions.isOn(context, Extensions.SHUFFLE_PLUS));
             assertTrue("then Trash Bin, in the manifest's order",
-                    visibleTexts(list.getAdapter().getView(2, null, list)).contains("Trash Bin"));
+                    visibleTexts(list.getAdapter().getView(3, null, list)).contains("Trash Bin"));
         }
     }
 

@@ -110,7 +110,7 @@ public class ExtensionsTest {
 
     @Test
     public void playARandomSongIsAndroidOnly_soNoDesktopExtensionPortsIt() {
-        assertEquals(Collections.singletonList(Extensions.RANDOM_SONG), Extensions.androidOnly());
+        assertEquals(Arrays.asList(Extensions.RANDOM_SONG, Livewire.ID), Extensions.androidOnly());
         assertNull(Extensions.port("spicetify/cli/Extensions/random.js"));
         assertEquals("Play a random song", Extensions.title(Extensions.RANDOM_SONG));
         assertEquals("Tap Random on Home, next to All, to play one random song from all of Spotify or from your library.",
