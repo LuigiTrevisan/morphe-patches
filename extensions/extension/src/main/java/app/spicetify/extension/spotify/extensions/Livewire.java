@@ -67,8 +67,8 @@ final class Livewire extends Port {
 
     Livewire() {
         super(ID, null, "LIVEWIRE",
-                "See a song's album and an artist in LIVEWIRE from their menus: your list, rating, the coach's note "
-                        + "and your shows. Add albums to To hear and mark them heard. Needs your LIVEWIRE key.");
+                "From the Spicetify item in a song's or artist's menu, see the album or band in LIVEWIRE: your list, "
+                        + "rating, the coach's note and your shows. Add albums to To hear and mark them heard. Needs your LIVEWIRE key.");
     }
 
     @Override
