@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.2...v1.1.0) (2026-12-19)
+
+### ✨ New Features
+
+* show the band's genre and years in Band in LIVEWIRE ([a431e0f](https://github.com/LuigiTrevisan/morphe-patches/commit/a431e0f8a78d57fa93532d960ad9674d5a3fa44b))
+
 ## [1.0.2](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.1...v1.0.2) (2026-12-19)
 
 ### 🐛 Bug Fixes

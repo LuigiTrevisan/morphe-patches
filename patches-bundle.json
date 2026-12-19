@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T05:14:38",
-  "description": "## [1.0.2](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.1...v1.0.2) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* read LIVEWIRE's names from Spotify's metadata, not the Web API ([08571b3](https://github.com/LuigiTrevisan/morphe-patches/commit/08571b3d69a80daff6622c48c9f3c246e3b1309d))",
-  "download_url": "https://github.com/LuigiTrevisan/morphe-patches/releases/download/v1.0.2/patches-1.0.2.mpp",
+  "created_at": "2026-12-19T18:44:23",
+  "description": "## [1.1.0](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.2...v1.1.0) (2026-12-19)\n\n### ✨ New Features\n\n* show the band's genre and years in Band in LIVEWIRE ([a431e0f](https://github.com/LuigiTrevisan/morphe-patches/commit/a431e0f8a78d57fa93532d960ad9674d5a3fa44b))",
+  "download_url": "https://github.com/LuigiTrevisan/morphe-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
   "signature_download_url": "",
-  "version": "1.0.2"
+  "version": "1.1.0"
 }
