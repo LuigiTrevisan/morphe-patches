@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.0...v1.0.1) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* say where LIVEWIRE's menu actions are ([8d5b581](https://github.com/LuigiTrevisan/morphe-patches/commit/8d5b581b8631330ee8e5e76bba11b3c25425c069))
+
 ## 1.0.0 (2026-12-19)
 
 ### 🐛 Bug Fixes
