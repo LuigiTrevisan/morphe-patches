@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.1...v1.0.2) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* read LIVEWIRE's names from Spotify's metadata, not the Web API ([08571b3](https://github.com/LuigiTrevisan/morphe-patches/commit/08571b3d69a80daff6622c48c9f3c246e3b1309d))
+
 ## [1.0.1](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.0...v1.0.1) (2026-12-19)
 
 ### 🐛 Bug Fixes

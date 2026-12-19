@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T05:08:24",
-  "description": "## [1.0.1](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.0...v1.0.1) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* say where LIVEWIRE's menu actions are ([8d5b581](https://github.com/LuigiTrevisan/morphe-patches/commit/8d5b581b8631330ee8e5e76bba11b3c25425c069))",
-  "download_url": "https://github.com/LuigiTrevisan/morphe-patches/releases/download/v1.0.1/patches-1.0.1.mpp",
+  "created_at": "2026-12-19T05:14:38",
+  "description": "## [1.0.2](https://github.com/LuigiTrevisan/morphe-patches/compare/v1.0.1...v1.0.2) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* read LIVEWIRE's names from Spotify's metadata, not the Web API ([08571b3](https://github.com/LuigiTrevisan/morphe-patches/commit/08571b3d69a80daff6622c48c9f3c246e3b1309d))",
+  "download_url": "https://github.com/LuigiTrevisan/morphe-patches/releases/download/v1.0.2/patches-1.0.2.mpp",
   "signature_download_url": "",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }
