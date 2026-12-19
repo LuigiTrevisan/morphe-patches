@@ -76,7 +76,7 @@ final class Livewire extends Port {
         if (Links.id(uri, Links.TRACK) == null) return Collections.emptyList();
         return Collections.singletonList(new Action(ALBUM_TITLE, activity -> {
             if (!hasKey(activity)) return;
-            Links.lookUp(activity, ID, uri, Livewire::albumOf, album -> lookUpAlbum(activity, album));
+            findAlbum(activity, uri);
         }));
     }
 
@@ -85,8 +85,171 @@ final class Livewire extends Port {
         if (Links.id(uri, Links.ARTIST) == null) return Collections.emptyList();
         return Collections.singletonList(new Action(BAND_TITLE, activity -> {
             if (!hasKey(activity)) return;
-            Links.lookUp(activity, ID, uri, Links::name, name -> lookUpBand(activity, name));
+            // The menu already read the artist's name, so this needs no request.
+            String name = ExtensionMenus.label(uri)[0];
+            if (!"Unnamed artist".equals(name)) {
+                lookUpBand(activity, name);
+                return;
+            }
+            entity(activity, uri, body -> {
+                String found = artistName(body);
+                if (found == null) throw new IOException("Spotify didn't say the artist's name");
+                lookUpBand(activity, found);
+            });
         }));
+    }
+
+    /* ---------- Spotify's metadata service, which the app itself reads ---------- */
+
+    private static void entity(Activity activity, String uri, RandomSong.Step then) {
+        Context app = activity.getApplicationContext();
+        PlayerBridge.call(Esperanto.METADATA, "GetEntity", Esperanto.getEntity(uri), RandomSong.step(
+                body -> then.run(body),
+                (reason, e) -> RandomSong.tell(app, ID, "Couldn't read it from Spotify: " + reason)));
+    }
+
+    /**
+     * The song's album, from its metadata: {@code GetEntityResponse{1 item}}, where the item holds a
+     * {@code Track{2 name, 3 album{1 gid, 2 name, 3 artist*{2 name}, 6 date{1 year}}, 4 artist*}}. The
+     * item's case for a track isn't pinned here: each message in it is read as a track until one has
+     * an album.
+     */
+    static AlbumRef albumOfTrackEntity(byte[] body) throws IOException {
+        Wire.Reader response = new Wire.Reader(body);
+        while (response.next()) {
+            if (response.field() != 1 || response.type() != 2) {
+                response.skip();
+                continue;
+            }
+            Wire.Reader item = new Wire.Reader(response.bytes());
+            while (item.next()) {
+                if (item.type() != 2) {
+                    item.skip();
+                    continue;
+                }
+                byte[] candidate = item.bytes();
+                try {
+                    AlbumRef found = trackAlbum(candidate);
+                    if (found != null) return found;
+                } catch (IOException notATrack) {
+                    // another case of the item
+                }
+            }
+        }
+        return null;
+    }
+
+    private static AlbumRef trackAlbum(byte[] track) throws IOException {
+        Wire.Reader reader = new Wire.Reader(track);
+        String trackArtist = null;
+        byte[] album = null;
+        while (reader.next()) {
+            if (reader.field() == 3 && reader.type() == 2) album = reader.bytes();
+            else if (reader.field() == 4 && reader.type() == 2 && trackArtist == null) trackArtist = name(reader.bytes());
+            else reader.skip();
+        }
+        return album == null ? null : albumRef(album, trackArtist);
+    }
+
+    /** {@code Album{1 gid, 2 name, 3 artist*, 6 date{1 year}}}, filed under its own first artist. */
+    static AlbumRef albumRef(byte[] album, String fallbackArtist) throws IOException {
+        Wire.Reader reader = new Wire.Reader(album);
+        String title = null;
+        String artist = null;
+        String link = null;
+        int year = 0;
+        while (reader.next()) {
+            int field = reader.field();
+            if (field == 1 && reader.type() == 2) {
+                byte[] gid = reader.bytes();
+                if (gid.length == 16) link = "https://open.spotify.com/album/" + Esperanto.base62(gid);
+            } else if (field == 2 && reader.type() == 2) {
+                title = reader.string();
+            } else if (field == 3 && reader.type() == 2 && artist == null) {
+                artist = name(reader.bytes());
+            } else if (field == 6 && reader.type() == 2) {
+                year = year(reader.bytes());
+            } else {
+                reader.skip();
+            }
+        }
+        if (title == null || title.isEmpty()) return null;
+        String by = artist != null ? artist : fallbackArtist;
+        return by == null ? null : new AlbumRef(by, title, year, link);
+    }
+
+    /** A {@code {1 gid, 2 name}} message's name. */
+    private static String name(byte[] message) throws IOException {
+        Wire.Reader reader = new Wire.Reader(message);
+        while (reader.next()) {
+            if (reader.field() == 2 && reader.type() == 2) return reader.string();
+            reader.skip();
+        }
+        return null;
+    }
+
+    /** {@code Date{1 year}}: a sint32, so zigzag, though a plain one is read too. */
+    private static int year(byte[] date) throws IOException {
+        Wire.Reader reader = new Wire.Reader(date);
+        while (reader.next()) {
+            if (reader.field() == 1 && reader.type() == 0) {
+                long raw = reader.varint();
+                long zigzag = (raw >>> 1) ^ -(raw & 1);
+                if (zigzag > 1800 && zigzag < 2200) return (int) zigzag;
+                return raw > 1800 && raw < 2200 ? (int) raw : 0;
+            }
+            reader.skip();
+        }
+        return 0;
+    }
+
+    /** An artist's name from {@code GetEntityResponse{1 item{case{2 name}}}}. */
+    static String artistName(byte[] body) throws IOException {
+        Wire.Reader response = new Wire.Reader(body);
+        while (response.next()) {
+            if (response.field() != 1 || response.type() != 2) {
+                response.skip();
+                continue;
+            }
+            Wire.Reader item = new Wire.Reader(response.bytes());
+            while (item.next()) {
+                if (item.type() != 2) {
+                    item.skip();
+                    continue;
+                }
+                try {
+                    String found = name(item.bytes());
+                    if (found != null && !found.isEmpty()) return found;
+                } catch (IOException notAnArtist) {
+                    // another case of the item
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The song's album: the metadata service first, then, for the playing song, the player's own
+     * state, which names the album but gives the song's artist.
+     */
+    private static void findAlbum(Activity activity, String uri) {
+        Context app = activity.getApplicationContext();
+        Esperanto.PlayerState state = PlayerBridge.lastState();
+        AlbumRef playing = state != null && uri.equals(state.trackUri) && state.albumName != null && state.artistName != null
+                ? new AlbumRef(state.artistName, state.albumName, 0, Links.id(state.albumUri, "album") == null ? null
+                        : "https://open.spotify.com/album/" + Links.id(state.albumUri, "album"))
+                : null;
+        PlayerBridge.call(Esperanto.METADATA, "GetEntity", Esperanto.getEntity(uri), RandomSong.step(
+                body -> {
+                    AlbumRef found = albumOfTrackEntity(body);
+                    if (found == null) found = playing;
+                    if (found == null) throw new IOException("Spotify didn't say which album this song is on");
+                    lookUpAlbum(activity, found);
+                },
+                (reason, e) -> {
+                    if (playing != null) lookUpAlbum(activity, playing);
+                    else RandomSong.tell(app, ID, "Couldn't read the album from Spotify: " + reason);
+                }));
     }
 
     /* ---------- the song's album ---------- */
@@ -104,18 +267,6 @@ final class Livewire extends Port {
             this.year = year;
             this.link = link;
         }
-    }
-
-    /** From the Web API's track. The album's own artist, so a song with a guest still files under the band. */
-    static AlbumRef albumOf(JSONObject track) throws Exception {
-        JSONObject album = track.getJSONObject("album");
-        JSONArray artists = album.optJSONArray("artists");
-        String artist = artists != null && artists.length() > 0 ? artists.getJSONObject(0).getString("name") : Links.artist(track);
-        String date = album.optString("release_date");
-        int year = date.length() >= 4 && date.substring(0, 4).matches("\\d{4}") ? Integer.parseInt(date.substring(0, 4)) : 0;
-        String id = album.optString("id");
-        return new AlbumRef(artist, Links.name(album), year,
-                id.matches("[0-9A-Za-z]+") ? "https://open.spotify.com/album/" + id : null);
     }
 
     private static void lookUpAlbum(Activity activity, AlbumRef ref) {

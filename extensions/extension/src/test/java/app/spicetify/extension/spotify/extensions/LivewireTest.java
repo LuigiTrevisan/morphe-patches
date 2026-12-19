@@ -27,15 +27,52 @@ public class LivewireTest {
         assertTrue(port.playlistActions("spotify:playlist:p1").isEmpty());
     }
 
+    private static Wire.Writer named(String name) {
+        Wire.Writer w = new Wire.Writer();
+        w.string(2, name);
+        return w;
+    }
+
+    private static byte[] trackEntity(boolean withAlbumArtist) {
+        Wire.Writer date = new Wire.Writer();
+        date.varint(1, 4000); // 2000 as a sint32
+        Wire.Writer album = new Wire.Writer();
+        album.bytes(1, new byte[16]);
+        album.string(2, "Dopethrone");
+        if (withAlbumArtist) album.message(3, named("Electric Wizard"));
+        album.message(6, date);
+        Wire.Writer track = new Wire.Writer();
+        track.string(2, "Funeralopolis");
+        track.message(3, album);
+        track.message(4, named("Guest"));
+        Wire.Writer item = new Wire.Writer();
+        item.string(1, "abc"); // something that isn't a track comes first
+        item.message(2, track);
+        Wire.Writer response = new Wire.Writer();
+        response.message(1, item);
+        return response.toByteArray();
+    }
+
     @Test
-    public void filesASongUnderItsAlbumsOwnArtist() throws Exception {
-        Livewire.AlbumRef ref = Livewire.albumOf(new JSONObject("{\"name\":\"Song\",\"artists\":[{\"name\":\"Guest\"}],"
-                + "\"album\":{\"id\":\"abc123\",\"name\":\"Dopethrone\",\"release_date\":\"2000-09-25\",\"artists\":[{\"name\":\"Electric Wizard\"}]}}"));
+    public void readsTheSongsAlbumFromSpotifysMetadata() throws Exception {
+        Livewire.AlbumRef ref = Livewire.albumOfTrackEntity(trackEntity(true));
 
         assertEquals("Electric Wizard", ref.artist);
         assertEquals("Dopethrone", ref.title);
         assertEquals(2000, ref.year);
-        assertEquals("https://open.spotify.com/album/abc123", ref.link);
+        assertEquals("https://open.spotify.com/album/" + Esperanto.base62(new byte[16]), ref.link);
+        assertEquals("the song's artist when the album names none", "Guest",
+                Livewire.albumOfTrackEntity(trackEntity(false)).artist);
+        assertNull(Livewire.albumOfTrackEntity(new byte[0]));
+    }
+
+    @Test
+    public void readsAnArtistsNameFromSpotifysMetadata() throws Exception {
+        Wire.Writer item = new Wire.Writer();
+        item.message(1, named("Sleep"));
+        Wire.Writer response = new Wire.Writer();
+        response.message(1, item);
+        assertEquals("Sleep", Livewire.artistName(response.toByteArray()));
     }
 
     @Test
