@@ -411,7 +411,16 @@ final class Livewire extends Port {
                 seen.add(new InfoSheet.Row(date.isEmpty() ? "Seen live" : "Seen " + InfoSheet.date(date, "day"), join(" · ", place, rated), null));
             }
         }
-        List<InfoSheet.Row> rows = new ArrayList<>(next);
+        List<InfoSheet.Row> rows = new ArrayList<>();
+        JSONObject band = answer.optJSONObject("band");
+        if (band != null) {
+            String genre = band.isNull("genre") ? "" : band.optString("genre");
+            String about = band.isNull("about") ? "" : band.optString("about");
+            if (!genre.isEmpty() || !about.isEmpty()) {
+                rows.add(new InfoSheet.Row(genre.isEmpty() ? about : genre, genre.isEmpty() ? null : (about.isEmpty() ? null : about), null));
+            }
+        }
+        rows.addAll(next);
         // The latest show first.
         Collections.reverse(seen);
         rows.addAll(seen);
@@ -423,7 +432,8 @@ final class Livewire extends Port {
             String rating = album.isNull("rating") ? "" : score(album.optDouble("rating"));
             rows.add(new InfoSheet.Row(album.optString("title"), join(" · ", year, statusName(album.optString("status")), rating), null));
         }
-        if (rows.isEmpty()) {
+        boolean nothing = next.isEmpty() && seen.isEmpty() && (albums == null || albums.length() == 0);
+        if (nothing) {
             rows.add(new InfoSheet.Row(answer.isNull("band") ? "Not in LIVEWIRE" : "Nothing here yet",
                     "No shows or albums of theirs in LIVEWIRE.", null));
         }

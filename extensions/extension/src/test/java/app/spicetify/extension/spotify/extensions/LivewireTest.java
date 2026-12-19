@@ -103,7 +103,7 @@ public class LivewireTest {
 
     @Test
     public void listsTheNextShowThenTheLatestSeenThenTheAlbums() throws Exception {
-        JSONObject answer = new JSONObject("{\"band\":{\"name\":\"Sleep\"},"
+        JSONObject answer = new JSONObject("{\"band\":{\"name\":\"Sleep\",\"genre\":\"Stoner Metal / Doom Metal\",\"about\":\"San Jose, US · 1990–\"},"
                 + "\"shows\":[{\"date\":\"2019-05-01\",\"venue\":\"Carioca Club\",\"city\":\"São Paulo\",\"ticket\":\"attended\",\"rating\":9},"
                 + "{\"date\":\"2023-03-02\",\"venue\":\"Fabrique\",\"city\":\"São Paulo\",\"ticket\":\"attended\",\"rating\":null},"
                 + "{\"date\":\"2027-02-10\",\"venue\":\"Audio\",\"city\":\"São Paulo\",\"ticket\":\"purchased\",\"rating\":null}],"
@@ -111,19 +111,26 @@ public class LivewireTest {
 
         List<InfoSheet.Row> rows = Livewire.bandRows(answer, "2026-12-19");
 
-        assertEquals(4, rows.size());
-        assertTrue(rows.get(0).title.startsWith("Next: "));
-        assertEquals("Audio, São Paulo · you have a ticket", rows.get(0).detail);
-        assertEquals("Fabrique, São Paulo", rows.get(1).detail);
-        assertEquals("Carioca Club, São Paulo · you gave it 9", rows.get(2).detail);
-        assertEquals("Dopesmoker", rows.get(3).title);
-        assertEquals("2003 · In your collection · 10", rows.get(3).detail);
+        assertEquals(5, rows.size());
+        assertEquals("Stoner Metal / Doom Metal", rows.get(0).title);
+        assertEquals("San Jose, US · 1990–", rows.get(0).detail);
+        assertTrue(rows.get(1).title.startsWith("Next: "));
+        assertEquals("Audio, São Paulo · you have a ticket", rows.get(1).detail);
+        assertEquals("Fabrique, São Paulo", rows.get(2).detail);
+        assertEquals("Carioca Club, São Paulo · you gave it 9", rows.get(3).detail);
+        assertEquals("Dopesmoker", rows.get(4).title);
+        assertEquals("2003 · In your collection · 10", rows.get(4).detail);
     }
 
     @Test
     public void saysWhenItHasNothing() throws Exception {
         List<InfoSheet.Row> rows = Livewire.bandRows(new JSONObject("{\"band\":null,\"shows\":[],\"albums\":[]}"), "2026-12-19");
         assertEquals("Not in LIVEWIRE", rows.get(0).title);
+        List<InfoSheet.Row> known = Livewire.bandRows(new JSONObject("{\"band\":{\"name\":\"X\",\"genre\":\"Doom\",\"about\":null},\"shows\":[],\"albums\":[]}"), "2026-12-19");
+        assertEquals(2, known.size());
+        assertEquals("Doom", known.get(0).title);
+        assertNull(known.get(0).detail);
+        assertEquals("Nothing here yet", known.get(1).title);
     }
 
     @Test
